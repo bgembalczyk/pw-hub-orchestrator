@@ -85,23 +85,13 @@ na 2 żywych agentów (push race na ref).
 Canary każdego providera raz na sesję zanim polegasz: 1 branch, potwierdź realny postęp + że commit/push faktycznie
 ląduje, dopiero potem dosypuj.
 
-┌─────────────┬───────────────────────────────┬───────────────────────────────────┬────────────────┬─────────────────────┐
-│  wykonawca  │        repo                   │         do czego                  │  równoległość  │       commit        │
-├─────────────┼───────────────────────────────┼───────────────────────────────────┼────────────────┼─────────────────────┤    
-│ OpenCode    │ pełne, lokalnie, worktree     │ konflikty + złożone pipeline-fixy │ max 5          │ sam                 │    
-├─────────────┼───────────────────────────────┼───────────────────────────────────┼────────────────┼─────────────────────┤    
-│ antigravity │ pełne, chmura (env z PAT)     │ konflikty + CI-fixy               │ ile API        │ sam + push mirror   │    
-│             │                               │                                   │ przyjmie       │                     │    
-├─────────────┼───────────────────────────────┼───────────────────────────────────┼────────────────┼─────────────────────┤    
-│ Jules       │ shallow, 1 branch, chmura     │ pipeline/task na branchu          │ ile MCP        │ diff → orkiestrator │    
-│             │                               │                                   │ przyjmie       │                     │    
-├─────────────┼───────────────────────────────┼───────────────────────────────────┼────────────────┼─────────────────────┤    
-│ Codex Cloud │ shallow, 1 branch, chmura     │ jw.                               │ ile API        │ diff → orkiestrator │    
-│             │                               │                                   │ przyjmie       │                     │    
-├─────────────┼───────────────────────────────┼───────────────────────────────────┼────────────────┼─────────────────────┤    
-│ aider       │ narzędzie 1-plik, NIE agent   │ 1-2 linie / 1 plik                │ —              │ — (zawsze           │    
-│             │                               │                                   │                │ --map-tokens 0)     │    
-└─────────────┴───────────────────────────────┴───────────────────────────────────┴────────────────┴─────────────────────┘    
+| wykonawca   | repo                        | do czego                          | równoległość     | commit                      |
+|-------------|-----------------------------|-----------------------------------|------------------|-----------------------------|
+| OpenCode    | pełne, lokalnie, worktree   | konflikty + złożone pipeline-fixy | max 5            | sam                         |
+| antigravity | pełne, chmura (env z PAT)   | konflikty + CI-fixy               | ile API przyjmie | sam + push mirror           |
+| Jules       | shallow, 1 branch, chmura   | pipeline/task na branchu          | ile MCP przyjmie | diff → orkiestrator         |
+| Codex Cloud | shallow, 1 branch, chmura   | jw.                               | ile API przyjmie | diff → orkiestrator         |
+| aider       | narzędzie 1-plik, NIE agent | 1-2 linie / 1 plik                | —                | — (zawsze `--map-tokens 0`) |
 
 Etapowo: konflikt → agent full-repo (OpenCode/antigravity), potem pipeline-fix na zmergowanym branchu →    
 agent shallow (Jules/Codex).
@@ -207,25 +197,14 @@ CZEKAM NA: pipeline #..., sesja opencode/jules/antigravity ...
 
 Bramki CI (.gitlab-ci.yml — wszystkie blokujące poza refresh-bip-fixtures)
 
-┌──────────┬────────────────────────────────────────────────────────────────────────────────────────────┐
-│  stage   │                                            joby                                            │
-├──────────┼────────────────────────────────────────────────────────────────────────────────────────────┤
-│ lint     │ precommit, lint-policy-and-repository-checks, usos-api-reference-check,                    │
-│          │ migrations-integritycheck                                                                  │
-├──────────┼────────────────────────────────────────────────────────────────────────────────────────────┤
-│          │ python-quality-checks (vulture/deptry), docs-build (sphinx -W), docs-adr-and-i18n-checks,  │
-│ quality  │ django-quality-checks (migrate, pytest auth-gate, makemigrations --check, mypy),           │
-│          │ api-compatibility-check                                                                    │
-├──────────┼────────────────────────────────────────────────────────────────────────────────────────────┤
-│ test     │ pytest, api-integration-docker, usos-connectivity-check                                    │
-├──────────┼────────────────────────────────────────────────────────────────────────────────────────────┤
-│ e2e      │ e2e (playwright), a11y-check                                                               │
-├──────────┼────────────────────────────────────────────────────────────────────────────────────────────┤
-│ security │ dependency-vulnerability-scan (pip-audit ≥HIGH), secret-scan (gitleaks),                   │
-│          │ sast-python-and-ci (semgrep+checkov), container-image-cve-scan (trivy HIGH/CRITICAL)       │
-├──────────┼────────────────────────────────────────────────────────────────────────────────────────────┤
-│ release  │ generate-sbom                                                                              │
-└──────────┴────────────────────────────────────────────────────────────────────────────────────────────┘
+| stage    | joby                                                                                                                                                                                               |
+|----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| lint     | precommit, lint-policy-and-repository-checks, usos-api-reference-check, migrations-integritycheck                                                                                                  |
+| quality  | python-quality-checks (vulture/deptry), docs-build (sphinx -W), docs-adr-and-i18n-checks, django-quality-checks (migrate, pytest auth-gate, makemigrations --check, mypy), api-compatibility-check |
+| test     | pytest, api-integration-docker, usos-connectivity-check                                                                                                                                            |
+| e2e      | e2e (playwright), a11y-check                                                                                                                                                                       |
+| security | dependency-vulnerability-scan (pip-audit ≥HIGH), secret-scan (gitleaks), sast-python-and-ci (semgrep+checkov), container-image-cve-scan (trivy HIGH/CRITICAL)                                      |
+| release  | generate-sbom                                                                                                                                                                                      |
 
 ---
 
